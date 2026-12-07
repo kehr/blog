@@ -13,12 +13,14 @@ BUNDLE ?= $(or $(wildcard $(MISE_SHIMS)/bundle),bundle)
 HOST   ?= 127.0.0.1
 PORT   ?= 4000
 LIVERELOAD_PORT ?= 35729
+NODE   ?= node
+NPM    ?= npm
 
 .PHONY: help bootstrap install serve serve-drafts build prod check check-toolchain lint lint-inline-scripts new publish publish-list publish-check test test-publish clean
 
 help:
 	@echo "make bootstrap          One-time machine setup: brew + mise + the Ruby pinned in .ruby-version"
-	@echo "make install            Install gems"
+	@echo "make install            Install gems and npm dependencies"
 	@echo "make serve              Dev server with livereload (http://$(HOST):$(PORT))"
 	@echo "make serve-drafts       Dev server including _drafts/"
 	@echo "make build              Build site to _site/"
@@ -58,6 +60,10 @@ bootstrap:
 install: check-toolchain
 	$(BUNDLE) config set --local path vendor/bundle
 	$(BUNDLE) install
+	$(NPM) install
+	@command -v $(NODE) >/dev/null 2>&1 && test -d node_modules/beautiful-mermaid \
+		&& echo "mermaid prerender: ready" \
+		|| echo "WARNING: node/npm or the mermaid renderer is missing; diagrams fall back to CDN runtime rendering"
 
 serve: check-toolchain
 	$(BUNDLE) exec jekyll serve -l --livereload-port $(LIVERELOAD_PORT) -H $(HOST) -P $(PORT)
