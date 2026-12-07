@@ -1555,7 +1555,9 @@ body.search-overlay-open {
 
 /* Prerendered mermaid SVGs (build-time, beautiful-mermaid engine):
    colors arrive as var(--mermaid-*) references inside the SVG, bridged here
-   to chirpy theme variables so light/dark switching applies live via CSS. */
+   to chirpy theme variables so light/dark switching applies live via CSS.
+   The diagram style targets a monochrome line-art look: uniform charcoal
+   strokes, unfilled nodes, floating edge labels, rounded corners. */
 .mermaid-diagram {
   display: flex;
   justify-content: center;
@@ -1567,11 +1569,10 @@ body.search-overlay-open {
     --mermaid-bg: var(--main-bg);
     --mermaid-fg: var(--text-color);
     --mermaid-accent: var(--link-color);
-  }
-
-  text,
-  tspan {
-    font-family: $cn-font-stack;
+    /* Enrichment overrides consumed by the SVG's own derived variables:
+       uniform charcoal stroke, transparent node fill. */
+    --border: var(--text-color);
+    --surface: transparent;
   }
 
   /* Group header band: hide the tinted header rect entirely (fill + stroke),
@@ -1581,19 +1582,23 @@ body.search-overlay-open {
     stroke: none;
   }
 
-  /* Group frames sit behind content: fainter color + same 0.75px width as
-     node strokes, so containers recede and nodes stay the visual focus. */
-  rect[fill="var(--_group-fill)"] {
-    stroke: var(--_inner-stroke);
-    stroke-width: 0.75;
-    rx: 2px;
-    ry: 2px;
+  /* Edge labels float as plain text next to the line, no pill box. */
+  g.edge-label rect {
+    fill: transparent;
+    stroke: none;
   }
 
-  /* Soften rectangular nodes; hexagons/diamonds are paths and stay sharp. */
+  /* Uniform 1px line weight; rounded corners per element scale. */
+  rect[fill="var(--_group-fill)"] {
+    stroke-width: 1px;
+    rx: 10px;
+    ry: 10px;
+  }
+
   rect[fill="var(--_node-fill)"] {
-    rx: 2px;
-    ry: 2px;
+    stroke-width: 1px;
+    rx: 8px;
+    ry: 8px;
   }
 }
 

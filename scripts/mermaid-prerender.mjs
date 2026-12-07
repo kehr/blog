@@ -14,7 +14,9 @@ function detectType(code) {
   return SUPPORTED.some(re => re.test(firstLine))
 }
 
-const FONT = '-apple-system, BlinkMacSystemFont, PingFang SC, Segoe UI, sans-serif'
+// Names with spaces would break the SVG's quoted font-family, so stick to
+// quote-free font names only.
+const FONT = 'ui-monospace, Menlo, Consolas, monospace'
 
 function renderOne(code) {
   if (!detectType(code)) {
