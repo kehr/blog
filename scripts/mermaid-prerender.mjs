@@ -31,6 +31,11 @@ function renderOne(code) {
       font: FONT,
     })
     svg = svg.replace(/\s*@import url\([^)]*\);?/, '')
+    // beautiful-mermaid 1.1.3 draws the start arrowhead pointing INTO the line:
+    // its polygon already points left, and orient="auto-start-reverse" flips it
+    // back to the right. Reverting to plain "auto" keeps the left-pointing
+    // shape, so the start arrowhead points at the source node as intended.
+    svg = svg.replace('orient="auto-start-reverse"', 'orient="auto"')
     return { ok: true, svg }
   } catch (err) {
     return { ok: false, reason: String(err.message || err).split('\n')[0] }

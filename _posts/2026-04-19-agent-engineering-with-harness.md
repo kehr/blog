@@ -114,7 +114,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   Host["MCP Host<br/>Agent 应用本体"] --> Client["MCP Client<br/>协议层"]
-  Client -->|JSON-RPC 2.0| Server["MCP Server<br/>工具 / 数据源"]
+  Client <-->|JSON-RPC 2.0| Server["MCP Server<br/>工具 / 数据源"]
   Server --> R["Resources<br/>只读上下文"]
   Server --> T["Tools<br/>可改外部状态"]
   Server --> P["Prompts<br/>服务端模板"]
