@@ -93,6 +93,7 @@ Found Bundler 1.17.2 at /usr/bin/bundle
 | zsh 配置的 audit 与 verify 脚本依赖 BSD `stat`，在 GNU stat 下误报 | 不在本次范围 | 修改该技能时 |
 | `/usr/local/bin/jekyll` 与系统 Ruby 下的旧 gem 是迁移残留 | 不属于本仓库；现已被遮蔽 | 需要时手动清理 |
 | 导出目录里 `posts-lastmod` 插件每个帖子打印一行 git 报错 | `git archive` 导出的目录没有 .git；真实 checkout 与 CI 不受影响 | 无需处理 |
+| `docs/` 没有被 Jekyll 排除，会随站点部署，线上可用原始 Markdown 地址访问，本报告也在其中 | 既有行为，不在本次范围 | 由仓库所有者决定是否把 `docs` 加入 `_config.yml` 的 `exclude` |
 
 ## 6. 无法决策项
 
@@ -100,9 +101,9 @@ Found Bundler 1.17.2 at /usr/bin/bundle
 
 ## 7. 子 agent 派发记录
 
-- 全新环境验证新 gem 源：`Model tier: haiku | role=scan | S/C/R/Q/V=0/0/1/0/0`。派发后 20 分钟无产物、无回报，该验证改由主会话执行，结果见 4.2。
-- worktree 运行时验收：`Model tier: sonnet | role=scan | S/C/R/Q/V=0/0/2/0/0`。完成步骤 0 到 7 并留下日志，但报告未送达主会话；主会话逐项核对原始日志，并重取各目标的第一手退出码，结果见 4.2。
-- 两个子 agent 的报告都没有回传，原因未查。
+- 全新环境验证新 gem 源：`Model tier: haiku | role=scan | S/C/R/Q/V=0/0/1/0/0`。按任务书执行完毕：安装 61 个 gem，退出码 0；`jekyll build` 退出码 1，报 Invalid date。失败源于任务书自身的布局，gem 目录被放在站点源目录内部。主会话当时没有看到它的产物和报告，自行重跑后得到同样的报错，定位到布局问题，把 gem 目录移到站点之外后构建成功，见 4.2。
+- worktree 运行时验收：`Model tier: sonnet | role=scan | S/C/R/Q/V=0/0/2/0/0`。步骤 0 到 7 全部符合预期，各步退出码与主会话重取的第一手退出码、原始日志一致。
+- 两个子 agent 在派发后几分钟内完成并写出报告，报告延迟约一小时才送达主会话，那时分支已经合入。送达延迟的原因未查。主会话在报告送达前依据一份被截断的目录列表判定其中一个没有执行，这个判断是错的，本节已按送达的报告更正。
 - 评审：diff 小于 200 行（不含测试与文档），按降本纪律未单独派发，由主会话用测试、真实命令与对照探针自检。
 
 ## 8. 复盘与沉淀
