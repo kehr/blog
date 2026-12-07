@@ -1,0 +1,27 @@
+package.json
+  s_a6d7e87a444933::t_4b1d03806e1461 1-8
+scripts/mermaid-prerender.mjs
+  s_a6d7e87a444933::t_4d0eab77cfe923 1-49
+_plugins/mermaid_prerender.rb
+  s_a6d7e87a444933::t_5984adf96fe969 1-4,21,23-24,26-29,31,53,55,63-65,70-73
+  s_a6d7e87a444933::t_765162f4b9f1d6 66,69
+  s_a6d7e87a444933::t_ffa46e8ff97f11 5-20,22,25,30,32-52,54,56-62,67-68
+assets/css/jekyll-theme-chirpy.scss
+  s_a6d7e87a444933::t_74b91d1a9733ed 1556-1577
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2c373e3acba9ca01db0d3eadddecef73a77e56ae",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+assets/css/jekyll-theme-chirpy.scss
+  s_a6d7e87a444933::t_8e11b40efd5b85 1589-1596
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5a1b2139b73fb78f8d00bbe08a398e40bda44ec4",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
