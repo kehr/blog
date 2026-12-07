@@ -255,6 +255,8 @@ exclude:
   - LICENSE
   - Makefile
   - scripts
+  - "**/*.assets"
+  - "**/*.assets/**"
 
 jekyll-archives:
   enabled: [categories, tags]
