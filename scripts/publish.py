@@ -60,6 +60,10 @@ class ImageNameConflictError(PublishError):
     pass
 
 
+class AssetsDirConflictError(PublishError):
+    pass
+
+
 class ConfigParseError(PublishError):
     pass
 
@@ -198,6 +202,7 @@ class PublishContext:
         default_factory=lambda: datetime.now().astimezone()
     )
     image_plan: list = field(default_factory=list)   # list[ImageMove] in later step
+    assets_move: Optional[tuple[Path, Path]] = None  # (src, dest) filled by plan_assets_move
     rewritten_body: str = ""
     front_matter: dict = field(default_factory=dict)
     assembled_text: str = ""                         # populated by assemble_post
@@ -731,6 +736,32 @@ def process_images(ctx: "PublishContext") -> None:
     ctx.rewritten_body = body
 
 
+def plan_assets_move(ctx: "PublishContext") -> None:
+    """Detect an Obsidian-style sibling assets directory and plan its move.
+
+    A draft may keep its images in `<name>.assets/` next to the markdown file
+    (the name being the draft file stem or the slug). Publishing moves the
+    directory next to the generated post so the note_assets build hook finds
+    it there; the hook resolves the directory by the post's date-stripped
+    basename, which equals the slug.
+    """
+    candidates = [
+        ctx.draft_file.parent / f"{ctx.draft_file.stem}.assets",
+        ctx.draft_file.parent / f"{ctx.slug}.assets",
+    ]
+    src = next((c for c in candidates if c.is_dir()), None)
+    if src is None:
+        return
+
+    dest = ctx.target_post_path.parent / f"{ctx.slug}.assets"
+    if dest.exists():
+        raise AssetsDirConflictError(
+            f"assets directory already exists at destination: {dest}",
+            suggestion="remove or rename the destination directory before publishing",
+        )
+    ctx.assets_move = (src, dest)
+
+
 # ---------------------------------------------------------------------------
 # Pipeline steps: front matter builder and serializer
 # ---------------------------------------------------------------------------
@@ -859,6 +890,11 @@ def print_plan(ctx: "PublishContext") -> None:
         else:
             print(f"  {move.source}")
             print(f"    -> {_rel(move.target)}")
+    if ctx.assets_move is not None:
+        assets_src, assets_dest = ctx.assets_move
+        print("note assets:")
+        print(f"  {assets_src}")
+        print(f"    -> {_rel(assets_dest)}")
     print("front matter:")
     fm = ctx.front_matter
     if "title" in fm:
@@ -892,11 +928,13 @@ def print_plan(ctx: "PublishContext") -> None:
 
 
 def commit_filesystem(ctx: "PublishContext") -> None:
-    """Copy images, write post, delete draft -- with rollback on failure.
+    """Copy images, write post, move note assets, delete draft -- with rollback.
 
-    Order: (1) copy images -> (2) write post -> (3) delete draft (best-effort).
-    On failure in steps 1-2, already-written files are removed before re-raising.
-    Failure in step 3 emits a warning but is not treated as an error.
+    Order: (1) copy images -> (2) write post -> (3) move note assets
+    -> (4) delete draft (best-effort).
+    On failure in steps 1-3, already-written files are removed (and moved
+    directories restored) before re-raising. Failure in step 4 emits a
+    warning but is not treated as an error.
     """
     if ctx.dry_run:
         print_plan(ctx)
@@ -912,6 +950,7 @@ def commit_filesystem(ctx: "PublishContext") -> None:
 
     written_images: list[Path] = []
     written_post: Optional[Path] = None
+    moved_assets: Optional[Path] = None
     try:
         # Step 1: copy images
         for move in ctx.image_plan:
@@ -924,7 +963,12 @@ def commit_filesystem(ctx: "PublishContext") -> None:
         ctx.target_post_path.parent.mkdir(parents=True, exist_ok=True)
         ctx.target_post_path.write_text(ctx.assembled_text, encoding="utf-8")
         written_post = ctx.target_post_path
-        # Step 3: delete draft (best-effort)
+        # Step 3: move the note assets directory next to the post
+        if ctx.assets_move is not None:
+            assets_src, assets_dest = ctx.assets_move
+            shutil.move(str(assets_src), str(assets_dest))
+            moved_assets = assets_dest
+        # Step 4: delete draft (best-effort)
         try:
             ctx.draft_file.unlink()
         except OSError as e:
@@ -934,6 +978,11 @@ def commit_filesystem(ctx: "PublishContext") -> None:
             )
     except Exception:
         # Rollback: remove files written in this run
+        if moved_assets is not None:
+            try:
+                shutil.move(str(moved_assets), str(ctx.assets_move[0]))
+            except Exception:
+                pass
         for p in written_images:
             try:
                 p.unlink(missing_ok=True)
@@ -966,6 +1015,7 @@ def run(argv: list[str]) -> int:
         process_images(ctx)
         build_frontmatter(ctx)
         assemble_post(ctx)
+        plan_assets_move(ctx)
         commit_filesystem(ctx)
         return 0
     except PublishError as e:

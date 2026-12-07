@@ -10,6 +10,7 @@ import pytest
 
 from publish import (
     FIELD_ORDER,
+    AssetsDirConflictError,
     ConfigParseError,
     DraftHasFrontMatterError,
     DraftNotFoundError,
@@ -32,6 +33,7 @@ from publish import (
     load_draft,
     parse_args,
     parse_list,
+    plan_assets_move,
     print_plan,
     process_images,
     resolve_title,
@@ -2964,3 +2966,100 @@ class TestE2EPipeline:
             "--src", str(drafts),
         ])
         assert rc == 0
+
+
+# ---------------------------------------------------------------------------
+# Step 6: plan_assets_move -- Obsidian-style sibling assets directory
+# ---------------------------------------------------------------------------
+
+
+class TestPlanAssetsMove:
+    """plan_assets_move detects <stem>.assets / <slug>.assets and plans the move."""
+
+    def _ctx(self, repo: Path, slug: str = "my-post", filename: str = "post.md",
+             assets_name: str | None = None, make_assets: bool = True,
+             make_dest: bool = False) -> PublishContext:
+        ctx = _make_image_ctx(repo, body="正文", slug=slug, filename=filename)
+        ctx.target_post_path = repo / "_posts" / "2026-01-01-my-post.md"
+        if make_assets:
+            name = assets_name if assets_name is not None else Path(filename).stem
+            assets = repo / "_drafts" / f"{name}.assets"
+            assets.mkdir(parents=True)
+            (assets / "pic.png").write_bytes(b"\x89PNG\r\n")
+        if make_dest:
+            (repo / "_posts" / f"{slug}.assets").mkdir()
+        return ctx
+
+    def test_plans_move_when_stem_assets_exists(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._ctx(repo)
+        plan_assets_move(ctx)
+        src, dest = ctx.assets_move
+        assert src == repo / "_drafts" / "post.assets"
+        assert dest == repo / "_posts" / "my-post.assets"
+
+    def test_none_when_no_assets_dir(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._ctx(repo, make_assets=False)
+        plan_assets_move(ctx)
+        assert ctx.assets_move is None
+
+
+    def test_slug_named_assets_fallback(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._ctx(repo, assets_name="my-post")
+        plan_assets_move(ctx)
+        src, _dest = ctx.assets_move
+        assert src == repo / "_drafts" / "my-post.assets"
+
+    def test_prefers_stem_over_slug_candidate(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._ctx(repo, assets_name="post")
+        plan_assets_move(ctx)
+        src, _dest = ctx.assets_move
+        assert src == repo / "_drafts" / "post.assets"
+
+    def test_conflict_raises_when_dest_exists(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._ctx(repo, make_dest=True)
+        with pytest.raises(AssetsDirConflictError):
+            plan_assets_move(ctx)
+
+
+class TestCommitFilesystemAssetsMove:
+    """commit_filesystem moves the planned assets directory, with rollback fields set."""
+
+    def _commit_ctx(self, repo: Path, with_assets: bool = True) -> PublishContext:
+        ctx = _make_image_ctx(repo, body="正文", slug="my-post", filename="post.md")
+        ctx.repo_root = repo
+        ctx.target_post_path = repo / "_posts" / "2026-01-01-my-post.md"
+        ctx.assembled_text = "---\ntitle: t\n---\n正文"
+        if with_assets:
+            assets = repo / "_drafts" / "post.assets"
+            assets.mkdir(parents=True)
+            (assets / "pic.png").write_bytes(b"\x89PNG\r\n")
+            ctx.assets_move = (assets, repo / "_posts" / "my-post.assets")
+        return ctx
+
+    def test_commit_moves_assets_directory(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._commit_ctx(repo)
+        commit_filesystem(ctx)
+        assert (repo / "_posts" / "my-post.assets" / "pic.png").exists()
+        assert not (repo / "_drafts" / "post.assets").exists()
+        assert not ctx.draft_file.exists()
+
+    def test_commit_without_assets_is_untouched(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._commit_ctx(repo, with_assets=False)
+        commit_filesystem(ctx)
+        assert ctx.assets_move is None
+        assert ctx.target_post_path.exists()
+
+    def test_dry_run_does_not_touch_filesystem(self, tmp_path: Path):
+        repo = _make_image_repo(tmp_path)
+        ctx = self._commit_ctx(repo)
+        ctx.dry_run = True
+        commit_filesystem(ctx)
+        assert (repo / "_drafts" / "post.assets").exists()
+        assert not ctx.target_post_path.exists()
