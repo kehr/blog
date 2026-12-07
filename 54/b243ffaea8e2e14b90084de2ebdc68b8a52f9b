@@ -1,0 +1,21 @@
+assets/css/jekyll-theme-chirpy.scss
+  s_a6d7e87a444933::t_1040a6f77852cb 1585-1586,1588
+_posts/2026-04-19-agent-engineering-with-harness.md
+  s_a6d7e87a444933::t_a508671cd921f7 117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "54b243ffaea8e2e14b90084de2ebdc68b8a52f9b",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
