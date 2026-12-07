@@ -27,13 +27,22 @@
 | 项目内 shim 解析到 Ruby 4.0.9 | mise 默认不读 `.ruby-version`；无配置时静默回落 PATH | 开启 `idiomatic_version_file_enable_tools`；关闭 `not_found_system_fallback`；装 4.0.9 做判别验证 |
 | 新测试断言失败（尾随空格） | 记录桩只记录 `$1 $2`，`bundle install` 的 `$2` 为空 | 桩改为记录完整参数 `"$*"`，断言随之精确化（探针问题，非实现问题） |
 
-## 3. 提交
+## 3. Step 4 补录：一键初始化（bootstrap）
 
-见 master 上的分支提交清单（合入后由 git log 记录）。
+用户确认设计后实施。改动：Makefile 新增 `bootstrap` 目标（无 check-toolchain 前置，纯 shell，brew/mise 桩化为 `BREW`/`MISE` 变量）；`RUBY`/`BUNDLE` 默认值改为 shims 优先（`$(wildcard)` + `$(or)`）；README 改为「新机器两步」；PRD/plan 补决策与 step。
+
+验证（PRD 5.6/5.7）：
+
+- TDD：6 个新测试（shim 优先 3 + bootstrap 3），红灯先行；`make test` 304 通过
+- RUBY/BUNDLE 展开：默认 `make -n install` 展开 shim 绝对路径；`MISE_SHIMS` 指向空目录回落裸命令
+- 本机幂等实测：`make bootstrap` rc=0，已装组件自动跳过，末尾 PATH 提示与完成信息正确
+- 未验证边界（如实记录）：真·全新机器路径不可得，bootstrap 的首次安装分支只经桩测试覆盖
+
+过程修正：Edit 误吞 `recording_bundler` 函数头导致既有测试连带红（18 失败），读文件确认后还原，红灯恢复为恰好 4 个新测试；fresh 场景 brew 桩漏日志语句，补齐后全绿。
 
 ## 4. 验证
 
-### 4.1 本机（判别用例，PRD 5.1 / 5.4）
+### 4.1 本机（判别用例，PRD 5.1 / 5.4；Step 4 补充见第 3 节）
 
 | 场景 | 期望 | 实测 |
 |------|------|------|

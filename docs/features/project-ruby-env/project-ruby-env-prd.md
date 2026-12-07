@@ -19,6 +19,9 @@ Python 的 venv 把「包隔离」和「解释器版本选择」合成一个命�
 | 静默回退 | `not_found_system_fallback = false` | 实测发现无配置时 shim 会静默回落到 PATH 上的 Ruby 4.0.9（错误大版本）；关闭后解析失败大声报错 |
 | 目录外默认 | `mise use -g ruby@3.4.12` | 无配置目录的 shim 默认报错；全局默认保证非项目目录行为与迁移前一致 |
 | gem 隔离落点 | Makefile 的 `install` 目标内 `bundle config set --local path vendor/bundle` | `.bundle/config` 被 gitignore，新克隆拿不到；写进 Makefile 让隔离成为仓库自带行为，CI 不经过 make install 不受影响 |
+| 新机器初始化 | `make bootstrap`：检测 Homebrew → 装 mise → 写 mise 设置 → 按 `.ruby-version` 装 Ruby 并设全局默认 | 用户确认的一键初始化；不挂 check-toolchain 前置（新机器没有 Ruby 3.1）；不自动改用户 shell rc，只在 shims 不在 PATH 时打印提示 |
+| 工具发现 | `RUBY`/`BUNDLE` 默认值 shims 优先（`$(wildcard)` 存在即用绝对路径），`MISE_SHIMS`/`BREW`/`MISE` 可覆盖 | bootstrap 之后不依赖任何 shell PATH 配置；没有 mise 的机器回落 PATH 命令（原行为） |
+| attestation | bootstrap 默认关闭 `ruby.github_attestations` | 本机 sigstore TUF 信任根加载持续失败，国内网络大概率相同；sha256 与 TLS 仍在（用户确认的取舍） |
 | 预检下限 | 维持 `make check-toolchain`（Ruby 3.1+/Bundler 2+） | mise Ruby 3.4.12 + Bundler 4.0.23 通过；上限仍交给 Bundler 解析 |
 
 ### GitHub Pages 兼容性
@@ -52,3 +55,5 @@ mise 预编译包的 GitHub artifact attestation 校验在本机持续失败（s
 3. `make serve` 首页 200；`make test` 全绿；`make lint` 通过
 4. zsh 三项检查：PATH 快照仅新增 shims 一行、stderr 为空、audit 条目数 +1 且启动耗时无回归
 5. `make test` 298 通过（含新增的 install 隔离测试，TDD 红灯先行）
+6. `make bootstrap`：桩测试覆盖全新安装（brew 装 mise → 三项设置 → 按 pin 装 Ruby → 全局默认）、已装幂等（跳过 brew install）、无 Homebrew 报错；本机幂等实测通过
+7. RUBY/BUNDLE 默认值：shims 存在时展开为 shim 绝对路径，`MISE_SHIMS` 指向空目录时回落 PATH 命令；命令行覆盖仍然优先

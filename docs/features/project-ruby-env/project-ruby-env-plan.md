@@ -18,7 +18,14 @@
 
 - 任务目标：主仓库 `make install` 装进 vendor/bundle，serve/test/lint 验证；ff-only 合入 master 并推送；清理 worktree
 - 验证标准：PRD 5.2、5.3；CI 在合入提交上成功
-- 状态：进行中
+- 状态：完成（2026-12-07 合入 8884fdbc）
+
+## Step 4: 一键初始化（bootstrap）
+
+- 任务目标：`make bootstrap`（检测 Homebrew、装 mise、写三项设置、按 pin 装 Ruby 并设全局默认）+ `RUBY`/`BUNDLE` 默认值 shims 优先 + README 新机器两步
+- 设计依据：PRD 2（新机器初始化、工具发现、attestation）、PRD 5.6/5.7
+- 验证标准：PRD 5.6、5.7；桩测试三场景 + 本机幂等实测
+- 状态：完成
 
 ## 执行方式说明
 
