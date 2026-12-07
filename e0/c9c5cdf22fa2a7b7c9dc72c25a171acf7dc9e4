@@ -1,0 +1,22 @@
+Makefile
+  s_a6d7e87a444933::t_8265b9469b2685 69-72,75-78
+  s_a6d7e87a444933::t_d6c5167398f7b0 24
+scripts/pick-port.py
+  s_a6d7e87a444933::t_2bd162ba8782e5 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e0c9c5cdf22fa2a7b7c9dc72c25a171acf7dc9e4",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
