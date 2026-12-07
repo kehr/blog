@@ -1,0 +1,21 @@
+Makefile
+  s_a6d7e87a444933::t_1aa4b26c03e279 23
+  s_a6d7e87a444933::t_caa401f70b8615 16-17
+  s_a6d7e87a444933::t_513cae4faef415 63-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d92fc2052754c970562b48037f1b095d80b18ae6",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "unknown"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
