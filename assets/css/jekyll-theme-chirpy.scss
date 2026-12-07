@@ -1582,9 +1582,10 @@ body.search-overlay-open {
     stroke: none;
   }
 
-  /* Edge labels float as plain text next to the line, no pill box. */
+  /* Edge labels float as plain text, no pill stroke; the opaque page-color
+     fill masks the line passing behind the text. */
   g.edge-label rect {
-    fill: transparent;
+    fill: var(--main-bg);
     stroke: none;
   }
 
