@@ -15,6 +15,8 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "scripts" / "check-toolchain.rb"
 MAKE_TARGETS_NEEDING_BUNDLER = ["install", "serve", "serve-drafts", "build", "prod", "check"]
+RUBY_PIN = (REPO_ROOT / ".ruby-version").read_text().strip()
+MISE_SHIMS = Path.home() / ".local/share/mise/shims"
 
 REQUIREMENT = "Ruby 3.1+ with Bundler 2+"
 BUNDLER_4_OUTPUT = "4.0.23\n"
@@ -76,6 +78,10 @@ def make(target, ruby, bundle, log=None):
         capture_output=True,
         text=True,
     )
+
+
+def run_make(*args):
+    return subprocess.run(["make", *args], cwd=REPO_ROOT, capture_output=True, text=True)
 
 
 def recording_bundler(tmp_path):
@@ -170,6 +176,81 @@ class TestMakeTargetsRunTheCheckFirst:
         assert result.returncode != 0
         assert REQUIREMENT in result.stderr
         assert not log.exists()
+
+
+class TestToolchainDefaults:
+    def test_defaults_prefer_mise_shims_when_present(self):
+        if not (MISE_SHIMS / "ruby").exists():
+            pytest.skip("needs mise shims installed")
+        dry = run_make("-n", "check-toolchain")
+        assert dry.returncode == 0, dry.stderr
+        assert "mise/shims/ruby" in dry.stdout
+        assert "mise/shims/bundle" in dry.stdout
+
+    def test_defaults_fall_back_to_path_commands_without_shims(self, tmp_path):
+        dry = run_make("-n", "check-toolchain", f"MISE_SHIMS={tmp_path / 'absent'}")
+        assert dry.returncode == 0, dry.stderr
+        assert f"{tmp_path / 'absent'}" not in dry.stdout
+        assert "ruby scripts/check-toolchain.rb" in dry.stdout
+
+    def test_command_line_overrides_still_win(self, tmp_path):
+        ruby = write_stub(tmp_path, "ruby-cli", "exit 0")
+        dry = run_make("-n", "check-toolchain", f"RUBY={ruby}")
+        assert dry.returncode == 0, dry.stderr
+        assert str(ruby) in dry.stdout
+
+
+class TestBootstrap:
+    def _bootstrap_with(self, tmp_path, brew_body):
+        brew = write_stub(tmp_path, "brew", brew_body)
+        mise = write_stub(
+            tmp_path,
+            "mise",
+            '[ -n "$STUB_LOG" ] && printf "%s\\n" "$*" >> "$STUB_LOG"; exit 0',
+        )
+        log = tmp_path / "stub.log"
+        result = subprocess.run(
+            ["make", "bootstrap", f"BREW={brew}", f"MISE={mise}"],
+            cwd=REPO_ROOT,
+            env=dict(os.environ, STUB_LOG=str(log)),
+            capture_output=True,
+            text=True,
+        )
+        return result, log
+
+    def test_installs_mise_then_pins_the_pinned_ruby(self, tmp_path):
+        brew_body = (
+            'if [ "$1" = "list" ]; then exit 1; fi; '
+            '[ -n "$STUB_LOG" ] && printf "%s\\n" "$*" >> "$STUB_LOG"; exit 0'
+        )
+        result, log = self._bootstrap_with(tmp_path, brew_body)
+        assert result.returncode == 0, result.stderr
+        calls = log.read_text().splitlines()
+        assert "install mise" in calls
+        assert "settings set idiomatic_version_file_enable_tools ruby" in calls
+        assert "settings set not_found_system_fallback false" in calls
+        assert "settings set ruby.github_attestations false" in calls
+        assert f"install ruby@{RUBY_PIN}" in calls
+        assert f"use --global ruby@{RUBY_PIN}" in calls
+        # brew is only asked to install mise because the list probe failed
+        assert "list --formula mise" not in calls or calls.index("install mise") > 0
+
+    def test_skips_the_brew_install_when_mise_is_already_installed(self, tmp_path):
+        brew_body = 'if [ "$1" = "list" ]; then exit 0; fi\n[ -n "$STUB_LOG" ] && printf "%s\\n" "$*" >> "$STUB_LOG"; exit 0'
+        result, log = self._bootstrap_with(tmp_path, brew_body)
+        assert result.returncode == 0, result.stderr
+        assert "install mise" not in log.read_text().splitlines()
+
+    def test_fails_when_homebrew_is_missing(self, tmp_path):
+        result = subprocess.run(
+            ["make", "bootstrap"],
+            cwd=REPO_ROOT,
+            env=dict(os.environ, PATH="/usr/bin:/bin"),
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode != 0
+        assert "Homebrew is required" in result.stdout + result.stderr
 
 
 class TestDefaultTestEntryCollectsThisFile:

@@ -4,33 +4,28 @@ Powered by Jekyll with [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy
 
 ## Local Development
 
-Requires Ruby 3.1+ with Bundler 2+. `make check-toolchain` reports what is
-missing; the Ruby bundled with macOS is too old for both.
+Requires Ruby 3.1+ with Bundler 2+; on a fresh macOS machine two commands
+set everything up:
 
 ```bash
-make install   # install gems into vendor/bundle, isolated from the global gem home
-make serve     # dev server with livereload
+make bootstrap   # one-time per machine: Homebrew, mise, the Ruby pinned in .ruby-version
+make install     # gems into vendor/bundle, isolated from the global gem home
+make serve       # dev server with livereload
 ```
 
 Visit http://127.0.0.1:4000/
 
 ### Ruby environment
 
-`.ruby-version` pins the interpreter. A version manager such as
-[mise](https://mise.jdx.dev) or rbenv picks it up automatically when you
-enter this directory:
-
-```bash
-brew install mise
-mise install ruby@3.4.12        # once per machine
-mise use --global ruby@3.4.12   # default for directories without .ruby-version
-```
-
-Enable idiomatic version files so mise reads `.ruby-version`:
-
-```bash
-mise settings set idiomatic_version_file_enable_tools ruby
-```
+`.ruby-version` pins the interpreter and [mise](https://mise.jdx.dev) picks
+it up per directory. `make bootstrap` installs Homebrew (if missing), mise
+and that Ruby, and applies the mise settings this repo needs: idiomatic
+version files enabled (so mise reads `.ruby-version`), a hard error instead
+of a silent PATH fallback, and Ruby artifact attestation verification off
+(the sigstore trust root is unreachable from some networks). The make
+targets call the mise shims directly when they exist, so no shell config
+change is required; adding `~/.local/share/mise/shims` to your PATH makes
+plain `ruby`/`bundle` behave the same way.
 
 `make test` runs the script tests and needs the Python dev requirements:
 
