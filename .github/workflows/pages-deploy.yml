@@ -45,6 +45,15 @@ jobs:
           ruby-version: 3.4
           bundler-cache: true
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm install
+
       - name: Lint inline scripts
         # Blocks `//` line comments inside <script> tags. compress_html collapses
         # script newlines in production, which lets such a comment swallow the
@@ -61,6 +70,10 @@ jobs:
           bundle exec htmlproofer _site \
             \-\-disable-external \
             \-\-ignore-urls "/^http:\/\/127.0.0.1/,/^http:\/\/0.0.0.0/,/^http:\/\/localhost/"
+          test "$(grep -rl 'mermaid-diagram' _site/posts 2>/dev/null | wc -l)" -ge 1 || {
+            echo "::error::mermaid prerender produced no inline SVG; check the npm setup steps"
+            exit 1
+          }
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v5
