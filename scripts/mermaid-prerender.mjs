@@ -36,6 +36,17 @@ function renderOne(code) {
     // back to the right. Reverting to plain "auto" keeps the left-pointing
     // shape, so the start arrowhead points at the source node as intended.
     svg = svg.replace('orient="auto-start-reverse"', 'orient="auto"')
+    // Arrowhead tips overshoot the path endpoints by 1 marker unit and pierce
+    // the node border (endpoints sit on the border). Shift each anchor so the
+    // tip stops 2px short of the node edge.
+    svg = svg.replace(
+      'id="arrowhead" markerWidth="8" markerHeight="5" refX="7"',
+      'id="arrowhead" markerWidth="8" markerHeight="5" refX="10"'
+    )
+    svg = svg.replace(
+      'id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1"',
+      'id="arrowhead-start" markerWidth="8" markerHeight="5" refX="-2"'
+    )
     return { ok: true, svg }
   } catch (err) {
     return { ok: false, reason: String(err.message || err).split('\n')[0] }
