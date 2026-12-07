@@ -21,7 +21,7 @@ NPM    ?= npm
 help:
 	@echo "make bootstrap          One-time machine setup: brew + mise + the Ruby pinned in .ruby-version"
 	@echo "make install            Install gems and npm dependencies"
-	@echo "make serve              Dev server with livereload (http://$(HOST):$(PORT))"
+	@echo "make serve              Dev server with livereload; picks the first free port from \$$PORT/\$$LIVERELOAD_PORT"
 	@echo "make serve-drafts       Dev server including _drafts/"
 	@echo "make build              Build site to _site/"
 	@echo "make prod               Build site with JEKYLL_ENV=production"
@@ -66,10 +66,16 @@ install: check-toolchain
 		|| echo "WARNING: node/npm or the mermaid renderer is missing; diagrams fall back to CDN runtime rendering"
 
 serve: check-toolchain
-	$(BUNDLE) exec jekyll serve -l --livereload-port $(LIVERELOAD_PORT) -H $(HOST) -P $(PORT)
+	@WEB_PORT=$$($(PYTHON) scripts/pick-port.py $(PORT)); \
+	LR_PORT=$$($(PYTHON) scripts/pick-port.py $(LIVERELOAD_PORT)); \
+	echo "web: http://$(HOST):$$WEB_PORT  livereload: $$LR_PORT"; \
+	$(BUNDLE) exec jekyll serve -l --livereload-port $$LR_PORT -H $(HOST) -P $$WEB_PORT
 
 serve-drafts: check-toolchain
-	$(BUNDLE) exec jekyll serve -l --livereload-port $(LIVERELOAD_PORT) --drafts -H $(HOST) -P $(PORT)
+	@WEB_PORT=$$($(PYTHON) scripts/pick-port.py $(PORT)); \
+	LR_PORT=$$($(PYTHON) scripts/pick-port.py $(LIVERELOAD_PORT)); \
+	echo "web: http://$(HOST):$$WEB_PORT  livereload: $$LR_PORT"; \
+	$(BUNDLE) exec jekyll serve -l --livereload-port $$LR_PORT --drafts -H $(HOST) -P $$WEB_PORT
 
 build: check-toolchain
 	$(BUNDLE) exec jekyll build
