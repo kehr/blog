@@ -1568,7 +1568,8 @@ body.search-overlay-open {
     height: auto;
     --mermaid-bg: var(--main-bg);
     --mermaid-fg: var(--text-color);
-    --mermaid-accent: var(--link-color);
+    /* Arrows share the border color: fully monochrome line art. */
+    --mermaid-accent: var(--text-color);
     /* Enrichment overrides consumed by the SVG's own derived variables:
        uniform charcoal stroke, transparent node fill. */
     --border: var(--text-color);
