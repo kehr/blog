@@ -1,9 +1,10 @@
 BUNDLE ?= bundle
 PYTHON ?= python3
+RUBY   ?= ruby
 HOST   ?= 127.0.0.1
 PORT   ?= 4000
 
-.PHONY: help install serve serve-drafts build prod check lint lint-inline-scripts new publish publish-list publish-check test-publish clean
+.PHONY: help install serve serve-drafts build prod check check-toolchain lint lint-inline-scripts new publish publish-list publish-check test test-publish clean
 
 help:
 	@echo "make install            Install gems"
@@ -12,6 +13,7 @@ help:
 	@echo "make build              Build site to _site/"
 	@echo "make prod               Build site with JEKYLL_ENV=production"
 	@echo "make check              Production build + htmlproofer (internal links)"
+	@echo "make check-toolchain    Verify Ruby and Bundler versions (prerequisite of install/serve/build)"
 	@echo "make lint               Run all template lints"
 	@echo "make lint-inline-scripts  Block '//' line comments inside inline <script> blocks"
 	@echo "make new title=...      Create a new draft in _drafts/ (optional: slug=...)"
@@ -19,21 +21,26 @@ help:
 	@echo "make publish-list       List all drafts in _drafts/"
 	@echo "make publish-check file=... slug=...  Dry-run publish (no disk writes)"
 	@echo "make test-publish       Run publish pipeline test suite"
+	@echo "make test               Run all script tests"
 	@echo "make clean              Remove _site/ and .jekyll-cache/"
 
-install:
+# Runs first for every target that hands the Gemfile to Bundler.
+check-toolchain:
+	@$(RUBY) scripts/check-toolchain.rb "$(BUNDLE)"
+
+install: check-toolchain
 	$(BUNDLE) install
 
-serve:
+serve: check-toolchain
 	$(BUNDLE) exec jekyll serve -l -H $(HOST) -P $(PORT)
 
-serve-drafts:
+serve-drafts: check-toolchain
 	$(BUNDLE) exec jekyll serve -l --drafts -H $(HOST) -P $(PORT)
 
-build:
+build: check-toolchain
 	$(BUNDLE) exec jekyll build
 
-prod:
+prod: check-toolchain
 	JEKYLL_ENV=production $(BUNDLE) exec jekyll build
 
 check: prod
@@ -85,6 +92,9 @@ publish-check:
 
 test-publish:
 	@$(PYTHON) -m pytest scripts/test_publish.py -v
+
+test:
+	@$(PYTHON) -m pytest scripts -v
 
 clean:
 	rm -rf _site .jekyll-cache
