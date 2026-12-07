@@ -37,15 +37,16 @@ function renderOne(code) {
     // shape, so the start arrowhead points at the source node as intended.
     svg = svg.replace('orient="auto-start-reverse"', 'orient="auto"')
     // Arrowhead tips overshoot the path endpoints by 1 marker unit and pierce
-    // the node border (endpoints sit on the border). Shift each anchor so the
-    // tip stops 2px short of the node edge.
+    // the node border (endpoints sit on the border). Anchor each tip exactly
+    // on the endpoint: zero gap, and the tip covers the line end instead of
+    // leaving a stub of line poking out in front of the arrow.
     svg = svg.replace(
       'id="arrowhead" markerWidth="8" markerHeight="5" refX="7"',
-      'id="arrowhead" markerWidth="8" markerHeight="5" refX="10"'
+      'id="arrowhead" markerWidth="8" markerHeight="5" refX="8"'
     )
     svg = svg.replace(
       'id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1"',
-      'id="arrowhead-start" markerWidth="8" markerHeight="5" refX="-2"'
+      'id="arrowhead-start" markerWidth="8" markerHeight="5" refX="0"'
     )
     return { ok: true, svg }
   } catch (err) {
