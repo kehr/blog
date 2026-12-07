@@ -1,0 +1,36 @@
+Makefile
+  s_e0370e2be7f2e2::t_0386c0f77ac927 32
+README.md
+  s_e0370e2be7f2e2::t_91268c457f987e 11,17-33
+  s_a6d7e87a444933::t_f73976b74870c1 34
+scripts/test_check_toolchain.py
+  s_e0370e2be7f2e2::t_6512a7dc870c23 153-158
+  s_e0370e2be7f2e2::t_72d19604d5e7e5 159-162
+  s_e0370e2be7f2e2::t_72113cdbc612ca 82-83,86
+  s_e0370e2be7f2e2::t_59d6bbd8e44397 151
+  s_e0370e2be7f2e2::t_3b340beb443e47 152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e8d211bc40efd8c8769ea0acbc7e7c6d2f727573",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    },
+    "s_e0370e2be7f2e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d509e2f5-82c8-404a-bb4e-e0883f9ec800",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
