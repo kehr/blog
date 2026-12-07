@@ -1,0 +1,19 @@
+.gitignore
+  s_e0370e2be7f2e2::t_ef001c8d35e080 48-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "962d14e8d84d17056f49e0102fcea6749611cc50",
+  "prompts": {},
+  "sessions": {
+    "s_e0370e2be7f2e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d509e2f5-82c8-404a-bb4e-e0883f9ec800",
+        "model": "glm-5.4"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
