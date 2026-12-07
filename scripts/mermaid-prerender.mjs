@@ -1,0 +1,49 @@
+import { renderMermaidSVG } from 'beautiful-mermaid'
+
+const SUPPORTED = [
+  /^(flowchart|graph)\s+(TB|TD|BT|RL|LR)\b/,
+  /^stateDiagram-v2\b/,
+  /^sequenceDiagram\b/,
+  /^classDiagram\b/,
+  /^erDiagram\b/,
+  /^xychart-beta\b/,
+]
+
+function detectType(code) {
+  const firstLine = code.trimStart().split('\n', 1)[0].trim()
+  return SUPPORTED.some(re => re.test(firstLine))
+}
+
+const FONT = '-apple-system, BlinkMacSystemFont, PingFang SC, Segoe UI, sans-serif'
+
+function renderOne(code) {
+  if (!detectType(code)) {
+    return { ok: false, reason: 'unsupported diagram type' }
+  }
+  try {
+    let svg = renderMermaidSVG(code, {
+      bg: 'var(--mermaid-bg)',
+      fg: 'var(--mermaid-fg)',
+      accent: 'var(--mermaid-accent)',
+      transparent: true,
+      font: FONT,
+    })
+    svg = svg.replace(/\s*@import url\([^)]*\);?/, '')
+    return { ok: true, svg }
+  } catch (err) {
+    return { ok: false, reason: String(err.message || err).split('\n')[0] }
+  }
+}
+
+let raw = ''
+process.stdin.on('data', chunk => { raw += chunk })
+process.stdin.on('end', () => {
+  try {
+    const { blocks } = JSON.parse(raw)
+    const results = blocks.map(b => ({ id: b.id, ...renderOne(b.code) }))
+    process.stdout.write(JSON.stringify({ results }))
+  } catch (err) {
+    process.stderr.write(String(err.message || err))
+    process.exit(1)
+  }
+})

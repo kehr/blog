@@ -1553,6 +1553,28 @@ body.search-overlay-open {
   }
 }
 
+/* Prerendered mermaid SVGs (build-time, beautiful-mermaid engine):
+   colors arrive as var(--mermaid-*) references inside the SVG, bridged here
+   to chirpy theme variables so light/dark switching applies live via CSS. */
+.mermaid-diagram {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+
+  svg {
+    max-width: 100%;
+    height: auto;
+    --mermaid-bg: var(--main-bg);
+    --mermaid-fg: var(--text-color);
+    --mermaid-accent: var(--link-color);
+  }
+
+  text,
+  tspan {
+    font-family: $cn-font-stack;
+  }
+}
+
 /* Immersive reading on post detail pages: sidebar is dropped from DOM via
    _layouts/default.html when site.post_hide_sidebar (or page.hide_sidebar)
    is true. CSS reclaims the left margin reserved for the sidebar and
