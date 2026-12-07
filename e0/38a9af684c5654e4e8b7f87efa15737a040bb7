@@ -1,0 +1,32 @@
+scripts/test_publish.py
+  s_a6d7e87a444933::t_1c0b50f9b07df1 2969-2979,2982-2983,2989-3006,3008-3033,3035-3065
+  s_a6d7e87a444933::t_8951e5331a59ae 2980-2981,2984-2988
+  s_a6d7e87a444933::t_d6e7f4fa7f74a8 13,36
+  s_a6d7e87a444933::t_4e97649d23d0b3 3007
+  s_a6d7e87a444933::t_0fce4fb900adb0 3034
+scripts/publish.py
+  s_a6d7e87a444933::t_bdd7062c6c4652 953
+  s_a6d7e87a444933::t_10e83599421f68 931,933-937
+  s_a6d7e87a444933::t_dbbe216644cacd 205
+  s_a6d7e87a444933::t_8c01903fcab84e 1018
+  s_a6d7e87a444933::t_78c76c6f529248 966-971,981-985
+  s_a6d7e87a444933::t_9a1a96745e615d 739-764
+  s_a6d7e87a444933::t_a3e0c4a116dc2f 63-66
+  s_a6d7e87a444933::t_4764d0e5a327fa 893-897
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e038a9af684c5654e4e8b7f87efa15737a040bb7",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
