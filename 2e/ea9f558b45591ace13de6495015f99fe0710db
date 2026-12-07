@@ -1,0 +1,21 @@
+.github/workflows/pages-deploy.yml
+  s_a6d7e87a444933::t_4377bdf06e9724 74-76
+  s_a6d7e87a444933::t_4324650ebdd7f4 48-56
+  s_a6d7e87a444933::t_64cc7caa5cc328 73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2eea9f558b45591ace13de6495015f99fe0710db",
+  "prompts": {},
+  "sessions": {
+    "s_a6d7e87a444933": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c06a8849-63e4-42a2-875b-071809598bc0",
+        "model": "unknown"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
