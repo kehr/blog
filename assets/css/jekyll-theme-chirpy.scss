@@ -1580,6 +1580,13 @@ body.search-overlay-open {
     fill: transparent;
     stroke: none;
   }
+
+  /* Group frames sit behind content: fainter color + same 0.75px width as
+     node strokes, so containers recede and nodes stay the visual focus. */
+  rect[fill="var(--_group-fill)"] {
+    stroke: var(--_inner-stroke);
+    stroke-width: 0.75;
+  }
 }
 
 /* Immersive reading on post detail pages: sidebar is dropped from DOM via
