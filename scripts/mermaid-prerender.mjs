@@ -18,6 +18,46 @@ function detectType(code) {
 // quote-free font names only.
 const FONT = 'ui-monospace, Menlo, Consolas, monospace'
 
+// Pull an edge endpoint inward along its last segment, so the line (and the
+// arrowhead riding on it) stops short of the node border instead of touching
+// it. The whole line recedes together — no stub of line is left exposed.
+const EDGE_GAP = 2
+
+function shortenEdgePoints(pointsAttr, shrinkStart, shrinkEnd) {
+  const pts = pointsAttr.trim().split(/\s+/).map(p => p.split(',').map(Number))
+  if (pts.length < 2) return pointsAttr
+
+  if (shrinkStart > 0) {
+    const [x0, y0] = pts[0]
+    const [x1, y1] = pts[1]
+    const d = Math.hypot(x1 - x0, y1 - y0)
+    if (d > shrinkStart + 1) {
+      pts[0] = [x0 + ((x1 - x0) / d) * shrinkStart, y0 + ((y1 - y0) / d) * shrinkStart]
+    }
+  }
+  if (shrinkEnd > 0) {
+    const n = pts.length
+    const [xa, ya] = pts[n - 2]
+    const [xb, yb] = pts[n - 1]
+    const d = Math.hypot(xb - xa, yb - ya)
+    if (d > shrinkEnd + 1) {
+      pts[n - 1] = [xb - ((xb - xa) / d) * shrinkEnd, yb - ((yb - ya) / d) * shrinkEnd]
+    }
+  }
+  return pts.map(p => p.join(',')).join(' ')
+}
+
+function shrinkArrowedEdges(svg) {
+  return svg.replace(/<polyline class="edge"[^>]*>/g, tag => {
+    const hasStart = tag.includes('marker-start=')
+    const hasEnd = tag.includes('marker-end=')
+    if (!hasStart && !hasEnd) return tag
+    const points = tag.match(/points="([^"]*)"/)[1]
+    const next = shortenEdgePoints(points, hasStart ? EDGE_GAP : 0, hasEnd ? EDGE_GAP : 0)
+    return tag.replace(/points="([^"]*)"/, `points="${next}"`)
+  })
+}
+
 function renderOne(code) {
   if (!detectType(code)) {
     return { ok: false, reason: 'unsupported diagram type' }
@@ -48,6 +88,7 @@ function renderOne(code) {
       'id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1"',
       'id="arrowhead-start" markerWidth="8" markerHeight="5" refX="0"'
     )
+    svg = shrinkArrowedEdges(svg)
     return { ok: true, svg }
   } catch (err) {
     return { ok: false, reason: String(err.message || err).split('\n')[0] }
