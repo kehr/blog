@@ -1601,6 +1601,12 @@ body.search-overlay-open {
     rx: 8px;
     ry: 8px;
   }
+
+  /* Hexagon nodes are polygons (fill-anchored so arrowhead markers, whose
+     polygons carry --_arrow, stay untouched). */
+  polygon[fill="var(--_node-fill)"] {
+    stroke-width: 1px;
+  }
 }
 
 /* Immersive reading on post detail pages: sidebar is dropped from DOM via
