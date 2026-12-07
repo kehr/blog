@@ -1,0 +1,25 @@
+docs/features/project-ruby-env/project-ruby-env-plan.md
+  s_e0370e2be7f2e2::t_770c16b8154e7f 21-28
+docs/features/project-ruby-env/project-ruby-env-execution-report.md
+  s_e0370e2be7f2e2::t_223bae1f0bba0f 30,32-41
+  s_e0370e2be7f2e2::t_937cc149daf865 45
+docs/features/project-ruby-env/project-ruby-env-prd.md
+  s_e0370e2be7f2e2::t_2cf9c373e3acd8 58-59
+  s_e0370e2be7f2e2::t_2332205ce3198a 22-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "62b446e8520b814d5a435ebbefb654bc335b1ec9",
+  "prompts": {},
+  "sessions": {
+    "s_e0370e2be7f2e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d509e2f5-82c8-404a-bb4e-e0883f9ec800",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
