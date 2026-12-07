@@ -1573,6 +1573,13 @@ body.search-overlay-open {
   tspan {
     font-family: $cn-font-stack;
   }
+
+  /* Group header band: hide the tinted header rect entirely (fill + stroke),
+     so a labeled group shows only its outer frame and the label text. */
+  rect[fill="var(--_group-hdr)"] {
+    fill: transparent;
+    stroke: none;
+  }
 }
 
 /* Immersive reading on post detail pages: sidebar is dropped from DOM via
