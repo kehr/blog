@@ -29,6 +29,7 @@ check-toolchain:
 	@$(RUBY) scripts/check-toolchain.rb "$(BUNDLE)"
 
 install: check-toolchain
+	$(BUNDLE) config set --local path vendor/bundle
 	$(BUNDLE) install
 
 serve: check-toolchain

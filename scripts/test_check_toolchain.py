@@ -79,10 +79,11 @@ def make(target, ruby, bundle, log=None):
 
 
 def recording_bundler(tmp_path):
-    # Answers the version probe; logs every other invocation.
+    # Answers the version probe; logs every other invocation with its full
+    # argument list.
     body = (
         'if [ "$1" = "--version" ]; then printf "4.0.23\\n"; exit 0; fi\n'
-        '[ -n "$BUNDLE_CALL_LOG" ] && echo "$1 $2" >> "$BUNDLE_CALL_LOG"'
+        '[ -n "$BUNDLE_CALL_LOG" ] && printf "%s\\n" "$*" >> "$BUNDLE_CALL_LOG"'
     )
     return write_stub(tmp_path, "bundle-record", body)
 
@@ -147,7 +148,18 @@ class TestMakeTargetsRunTheCheckFirst:
         log = tmp_path / "bundle.log"
         result = make("build", ruby, bundle, log)
         assert result.returncode == 0, result.stderr
-        assert log.read_text().splitlines() == ["exec jekyll"]
+        assert log.read_text().splitlines() == ["exec jekyll build"]
+
+    def test_install_isolates_gems_before_installing(self, tmp_path):
+        ruby = write_stub(tmp_path, "ruby-passing", "exit 0")
+        bundle = recording_bundler(tmp_path)
+        log = tmp_path / "bundle.log"
+        result = make("install", ruby, bundle, log)
+        assert result.returncode == 0, result.stderr
+        assert log.read_text().splitlines() == [
+            "config set --local path vendor/bundle",
+            "install",
+        ]
 
     def test_system_ruby_2_6_is_stopped_before_bundler_runs(self, tmp_path):
         if not OLD_RUBY:
