@@ -12,6 +12,7 @@ RUBY   ?= $(or $(wildcard $(MISE_SHIMS)/ruby),ruby)
 BUNDLE ?= $(or $(wildcard $(MISE_SHIMS)/bundle),bundle)
 HOST   ?= 127.0.0.1
 PORT   ?= 4000
+LIVERELOAD_PORT ?= 35729
 
 .PHONY: help bootstrap install serve serve-drafts build prod check check-toolchain lint lint-inline-scripts new publish publish-list publish-check test test-publish clean
 
@@ -59,10 +60,10 @@ install: check-toolchain
 	$(BUNDLE) install
 
 serve: check-toolchain
-	$(BUNDLE) exec jekyll serve -l -H $(HOST) -P $(PORT)
+	$(BUNDLE) exec jekyll serve -l --livereload-port $(LIVERELOAD_PORT) -H $(HOST) -P $(PORT)
 
 serve-drafts: check-toolchain
-	$(BUNDLE) exec jekyll serve -l --drafts -H $(HOST) -P $(PORT)
+	$(BUNDLE) exec jekyll serve -l --livereload-port $(LIVERELOAD_PORT) --drafts -H $(HOST) -P $(PORT)
 
 build: check-toolchain
 	$(BUNDLE) exec jekyll build
