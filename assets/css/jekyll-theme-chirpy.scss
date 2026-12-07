@@ -1586,6 +1586,14 @@ body.search-overlay-open {
   rect[fill="var(--_group-fill)"] {
     stroke: var(--_inner-stroke);
     stroke-width: 0.75;
+    rx: 2px;
+    ry: 2px;
+  }
+
+  /* Soften rectangular nodes; hexagons/diamonds are paths and stay sharp. */
+  rect[fill="var(--_node-fill)"] {
+    rx: 2px;
+    ry: 2px;
   }
 }
 
