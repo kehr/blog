@@ -1,0 +1,19 @@
+Gemfile
+  s_e0370e2be7f2e2::t_ebc0256d511b96 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cd8101080b43fbc887bbd446417a0156d5424381",
+  "prompts": {},
+  "sessions": {
+    "s_e0370e2be7f2e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d509e2f5-82c8-404a-bb4e-e0883f9ec800",
+        "model": "glm-5.4"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
