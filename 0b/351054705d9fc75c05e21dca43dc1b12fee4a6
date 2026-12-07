@@ -1,0 +1,20 @@
+docs/features/serve-toolchain-fix/serve-toolchain-fix-execution-report.md
+  s_e0370e2be7f2e2::t_dd4562cb484c79 96
+  s_e0370e2be7f2e2::t_499ba1d1e2c22d 104-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0b351054705d9fc75c05e21dca43dc1b12fee4a6",
+  "prompts": {},
+  "sessions": {
+    "s_e0370e2be7f2e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d509e2f5-82c8-404a-bb4e-e0883f9ec800",
+        "model": "unknown"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
