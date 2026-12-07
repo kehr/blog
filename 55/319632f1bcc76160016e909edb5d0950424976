@@ -1,0 +1,29 @@
+Makefile
+  s_e0370e2be7f2e2::t_2730299c7b49d0 41-56
+  s_e0370e2be7f2e2::t_644db1a9d4a039 19
+  s_e0370e2be7f2e2::t_104fc71159f237 2-12,16
+README.md
+  s_e0370e2be7f2e2::t_d0329df5dbba81 7-8,11-13,20-28
+scripts/test_check_toolchain.py
+  s_e0370e2be7f2e2::t_02979eab484b67 246,248,253
+  s_e0370e2be7f2e2::t_4020995553de20 181-221,226-245,247,249-252,254-255
+  s_e0370e2be7f2e2::t_8cce782db50ff6 83-86
+  s_e0370e2be7f2e2::t_a6abb875783c7f 18-19
+  s_e0370e2be7f2e2::t_f7fd29dd579bcf 222-225
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "55319632f1bcc76160016e909edb5d0950424976",
+  "prompts": {},
+  "sessions": {
+    "s_e0370e2be7f2e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d509e2f5-82c8-404a-bb4e-e0883f9ec800",
+        "model": "glm-5.3-flash"
+      },
+      "human_author": "kehr <kehr.china@gmail.com>"
+    }
+  }
+}
